@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Final Project - ApexPlanet Task 5</title>
+  <style>
+    /* Minimized CSS for performance */
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: #f9f9f9;
+      color: #222;
+    }
+    header, footer {
+      background: #0077cc;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+    h1, h2 {
+      margin: 0.5rem 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 1rem auto;
+      padding: 0 1rem;
+    }
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .product-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgb(0 0 0 / 0.1);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .product-card img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      display: block;
+      /* lazy loading will be applied via JS */
+    }
+    .product-title {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    .filters {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    select {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    /* Responsive & Accessibility */
+    @media (max-width: 600px) {
+      .filters {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>ApexPlanet Product Store</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Filter & Sort Products</h2>
+      <div class="filters">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="sortOption" aria-label="Sort products">
+          <option value="default">Sort by Default</option>
+          <option value="priceAsc">Price: Low to High</option>
+          <option value="priceDesc">Price: High to Low</option>
+          <option value="ratingDesc">Rating: High to Low</option>
+        </select>
+      </div>
+    </section>
+    <section>
+      <div class="product-list" id="productList" aria-live="polite">
+        <!-- Products will dynamically load here -->
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>© 2025 ApexPlanet Software Pvt Ltd</p>
+  </footer>
+
+  <script>
+    // Minimized and optimized JavaScript
+
+    // Sample product data
+    const products = [
+      {
+        id: 1,
+        title: "Laptop",
+        category: "Electronics",
+        price: 75000,
+        rating: 4.5,
+        image: "https://via.placeholder.com/300x200?text=Laptop"
+      },
+      {
+        id: 2,
+        title: "Smartphone",
+        category: "Electronics",
+        price: 45000,
+        rating: 4.7,
+        image: "https://via.placeholder.com/300x200?text=Smartphone"
+      },
+      {
+        id: 3,
+        title: "Running Shoes",
+        category: "Fashion",
+        price: 3500,
+        rating: 4.3,
+        image: "https://via.placeholder.com/300x200?text=Running+Shoes"
+      },
+      {
+        id: 4,
+        title: "Wrist Watch",
+        category: "Accessories",
+        price: 8500,
+        rating: 4.0,
+        image: "https://via.placeholder.com/300x200?text=Wrist+Watch"
+      },
+      {
+        id: 5,
+        title: "Backpack",
+        category: "Fashion",
+        price: 2500,
+        rating: 4.1,
+        image: "https://via.placeholder.com/300x200?text=Backpack"
+      }
+    ];
+
+    // DOM elements
+    const productListElem = document.getElementById('productList');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const sortOption = document.getElementById('sortOption');
+
+    // Load distinct categories
+    const categories = ['all', ...new Set(products.map(p => p.category))];
+    categories.forEach(cat => {
+      const option = document.createElement('option');
+      option.value = cat;
+      option.textContent = cat === 'all' ? 'All Categories' : cat;
+      categoryFilter.appendChild(option);
+    });
+
+    // Lazy load images for optimization
+    const lazyLoad = (img) => {
+      img.loading = 'lazy';
+    }
+
+    // Render products list
+    function renderProducts() {
+      let filtered = products.slice();
+
+      // Apply category filter
+      if (categoryFilter.value !== 'all') {
+        filtered = filtered.filter(p => p.category === categoryFilter.value);
+      }
+
+      // Apply sorting
+      const sortVal = sortOption.value;
+      if (sortVal === 'priceAsc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortVal === 'priceDesc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortVal === 'ratingDesc') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      // Clear existing
+      productListElem.innerHTML = '';
+
+      // Add product cards
+      filtered.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+
+        const img = document.createElement('img');
+        img.src = product.image;
+        img.alt = product.title;
+        lazyLoad(img);
+
+        const title = document.createElement('div');
+        title.className = 'product-title';
+        title.textContent = product.title;
+
+        const price = document.createElement('div');
+        price.textContent = `₹${product.price.toLocaleString()}`;
+
+        const rating = document.createElement('div');
+        rating.textContent = `Rating: ${product.rating}`;
+
+        card.appendChild(img);
+        card.appendChild(title);
+        card.appendChild(price);
+        card.appendChild(rating);
+
+        productListElem.appendChild(card);
+      });
+    }
+
+    // Event listeners
+    categoryFilter.addEventListener('change', renderProducts);
+    sortOption.addEventListener('change', renderProducts);
+
+    // Initial render
+    renderProducts();
+  </script>
+</body>
+
+</html>
